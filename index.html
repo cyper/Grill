@@ -1,8 +1,8 @@
+<!-- ===== TEIL 1 START ===== -->
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body { width: 100%; height: 100%; overflow: hidden; background: #121214; font-family: sans-serif; color: #fff; }
@@ -47,10 +47,12 @@
       <div class="viewer"><canvas id="c"></canvas><div id="hint">LOADING ENGINE...</div></div>
     </div>
   </div>
+<!-- ===== TEIL 1 ENDE ===== -->
+<!-- ===== TEIL 2 START ===== -->
   <script>
     const proto = "https:" + "//";
     const cdn = proto + ["cdn", "babylonjs", "com"].join(".") + "/";
-    const raw = proto + ["raw", "githubusercontent", "com"].join(".") + "/cyper/";
+    const gh = proto + ["raw", "githubusercontent", "com"].join(".") + "/cyper/";
 
     const addS = u => new Promise((res, rej) => { const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
 
@@ -105,8 +107,8 @@
         } catch (e) { hint.textContent = "ERROR: " + e.message; }
       }
 
-      document.getElementById("t-table").onclick = e => { document.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); e.target.classList.add("active"); load(raw + "table04/main/", "table_web.glb", "Adjustable Steel & Hardwood Table", true); };
-      document.getElementById("t-grill").onclick = e => { document.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); e.target.classList.add("active"); load(raw + "Grill/main/", "grill2-v1.glb", "Custom Open-Fire Grill", false); };
+      document.getElementById("t-table").onclick = e => { document.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); e.target.classList.add("active"); load(gh + "table04/main/", "table_web.glb", "Adjustable Steel & Hardwood Table", true); };
+      document.getElementById("t-grill").onclick = e => { document.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); e.target.classList.add("active"); load(gh + "Grill/main/", "grill2-v1.glb", "Custom Open-Fire Grill", false); };
       document.getElementById("b-steel").onclick = () => { curMat = steel; apply(); };
       document.getElementById("b-brass").onclick = () => { curMat = brass; apply(); };
       document.getElementById("b-wire").onclick = e => { wire = !wire; e.target.classList.toggle("active", wire); apply(); };
@@ -114,8 +116,9 @@
 
       engine.runRenderLoop(() => { if (spin && scene.activeCamera) scene.activeCamera.alpha += 0.005; scene.render(); });
       window.addEventListener("resize", () => engine.resize());
-      load(raw + "table04/main/", "table_web.glb", "Adjustable Steel & Hardwood Table", true);
+      load(gh + "table04/main/", "table_web.glb", "Adjustable Steel & Hardwood Table", true);
     })();
   </script>
 </body>
 </html>
+<!-- ===== TEIL 2 ENDE ===== -->
