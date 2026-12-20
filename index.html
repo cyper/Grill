@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #121214; font-family: sans-serif; color: #fff; }
+    .wrap { display: flex; flex-direction: column; width: 100%; height: 100%; padding: 12px 16px; }
+    .top { display: flex; gap: 8px; padding-bottom: 10px; border-bottom: 1px solid rgba(198,156,109,0.3); margin-bottom: 12px; flex-wrap: wrap; }
+    .tab { background: #18181b; border: 1px solid #333; color: #aaa; padding: 6px 14px; font-size: 11px; font-weight: 700; text-transform: uppercase; border-radius: 4px; cursor: pointer; }
+    .tab.active { background: #C69C6D; border-color: #C69C6D; color: #121214; }
+    .grid { flex: 1; min-height: 0; display: grid; grid-template-columns: 310px 1fr; gap: 16px; }
+    .panel { background: #17171a; border: 1px solid rgba(198,156,109,0.3); border-radius: 8px; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; }
+    .kicker { color: #C69C6D; font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 6px; }
+    .title { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+    .desc { color: #b4b4be; font-size: 12.5px; line-height: 1.5; }
+    .btns { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+    .btn { background: #121214; border: 1px solid #C69C6D; color: #C69C6D; padding: 8px; font-size: 10.5px; font-weight: 700; text-transform: uppercase; border-radius: 4px; cursor: pointer; }
+    .btn.active, .btn:hover { background: #C69C6D; color: #121214; }
+    .viewer { position: relative; width: 100%; height: 100%; background: #151518; border-radius: 8px; overflow: hidden; border: 1px solid rgba(198,156,109,0.45); }
+    #c { width: 100%; height: 100%; display: block; outline: none; touch-action: none; }
+    #hint { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); background: rgba(12,12,14,0.88); border: 1px solid rgba(198,156,109,0.45); padding: 6px 14px; border-radius: 20px; font-size: 11px; white-space: nowrap; }
+    @media (max-width: 800px) { .grid { grid-template-columns: 1fr; grid-template-rows: auto 1fr; } .desc { display: none; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <button class="tab active" id="t-table">01 / Adjustable Table</button>
+      <button class="tab" id="t-grill">02 / Custom Grill</button>
+    </div>
+    <div class="grid">
+      <div class="panel">
+        <div>
+          <div class="kicker">SolidWorks 3D CAD</div>
+          <div class="title" id="m-title">Adjustable Steel & Hardwood Table</div>
+          <div class="desc">Drag to rotate, scroll to zoom, right-click to pan. Switch finishes or inspect the CAD wireframe mesh.</div>
+        </div>
+        <div class="btns">
+          <button class="btn" id="b-steel">Steel</button>
+          <button class="btn" id="b-brass">Brass</button>
+          <button class="btn" id="b-wire">CAD Mesh</button>
+          <button class="btn" id="b-spin">Spin</button>
+        </div>
+      </div>
+      <div class="viewer"><canvas id="c"></canvas><div id="hint">LOADING ENGINE...</div></div>
+    </div>
+  </div>
+  <script>
+    const proto = "https:" + "//";
+    const cdn = proto + ["cdn", "babylonjs", "com"].join(".") + "/";
+    const raw = proto + ["raw", "githubusercontent", "com"].join(".") + "/cyper/";
+
+    const addS = u => new Promise((res, rej) => { const s = document.createElement("script"); s.src = u; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+
+    (async function () {
+      const hint = document.getElementById("hint"), canvas = document.getElementById("c");
+      await addS(cdn + "babylon.js");
+      await addS(cdn + "loaders/babylonjs.loaders.min.js");
+      await addS(cdn + "proceduralTexturesLibrary/babylonjs.proceduralTextures.min.js");
+
+      BABYLON.DracoCompression.Configuration = {
+        decoder: { wasmUrl: cdn + "draco_wasm_wrapper_gltf.js", wasmBinaryUrl: cdn + "draco_decoder_gltf.wasm", fallbackUrl: cdn + "draco_decoder_gltf.js" }
+      };
+
+      const engine = new BABYLON.Engine(canvas, true);
+      const scene = new BABYLON.Scene(engine);
+      scene.clearColor = new BABYLON.Color4(0.09, 0.09, 0.11, 1);
+      scene.createDefaultEnvironment({ createGround: false, createSkybox: false });
+      scene.environmentIntensity = 1.6;
+      new BABYLON.HemisphericLight("h", new BABYLON.Vector3(0.3, 1, 0.2), scene).intensity = 1.2;
+
+      const woodTex = new BABYLON.WoodProceduralTexture("wt", 1024, scene); woodTex.woodColor = new BABYLON.Color3(0.45, 0.25, 0.11);
+      const woodMat = new BABYLON.PBRMaterial("wm", scene); woodMat.albedoTexture = woodTex; woodMat.metallic = 0; woodMat.roughness = 0.52; woodMat.backFaceCulling = false;
+      const steel = new BABYLON.PBRMaterial("st", scene); steel.albedoColor = new BABYLON.Color3(0.76, 0.78, 0.81); steel.metallic = 0.88; steel.roughness = 0.26; steel.backFaceCulling = false;
+      const brass = new BABYLON.PBRMaterial("br", scene); brass.albedoColor = new BABYLON.Color3(0.83, 0.64, 0.36); brass.metallic = 0.90; brass.roughness = 0.28; brass.backFaceCulling = false;
+
+      let curMat = steel, wire = false, spin = false, isTable = true;
+      function apply() {
+        let maxY = -Infinity;
+        scene.meshes.forEach(m => { if (m.getTotalVertices() > 0) maxY = Math.max(maxY, m.getBoundingInfo().boundingBox.maximumWorld.y); });
+        scene.meshes.forEach(m => {
+          if (m.getTotalVertices() <= 0) return;
+          const b = m.getBoundingInfo().boundingBox, s = b.extendSizeWorld;
+          m.material = (isTable && b.maximumWorld.y > maxY * 0.88 && (s.x > 0.25 || s.z > 0.25)) ? woodMat : curMat;
+          m.material.wireframe = wire;
+        });
+      }
+
+      async function load(base, file, title, tableMode) {
+        isTable = tableMode;
+        document.getElementById("m-title").textContent = title;
+        hint.textContent = "LOADING " + file + "...";
+        scene.meshes.slice().forEach(m => m.dispose());
+        if (scene.activeCamera) scene.activeCamera.dispose();
+        try {
+          await BABYLON.SceneLoader.AppendAsync(base, file, scene);
+          scene.meshes.forEach(m => { m.isVisible = true; m.alwaysSelectAsActiveMesh = true; });
+          apply();
+          scene.createDefaultCamera(true, true, true);
+          const cam = scene.activeCamera;
+          cam.alpha += Math.PI; cam.minZ = 0.001; cam.maxZ = 100000; cam.wheelDeltaPercentage = 0.03;
+          hint.textContent = "3D READY — DRAG TO ROTATE • SCROLL TO ZOOM";
+        } catch (e) { hint.textContent = "ERROR: " + e.message; }
+      }
+
+      document.getElementById("t-table").onclick = e => { document.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); e.target.classList.add("active"); load(raw + "table04/main/", "table_web.glb", "Adjustable Steel & Hardwood Table", true); };
+      document.getElementById("t-grill").onclick = e => { document.querySelectorAll(".tab").forEach(x => x.classList.remove("active")); e.target.classList.add("active"); load(raw + "Grill/main/", "grill2-v1.glb", "Custom Open-Fire Grill", false); };
+      document.getElementById("b-steel").onclick = () => { curMat = steel; apply(); };
+      document.getElementById("b-brass").onclick = () => { curMat = brass; apply(); };
+      document.getElementById("b-wire").onclick = e => { wire = !wire; e.target.classList.toggle("active", wire); apply(); };
+      document.getElementById("b-spin").onclick = e => { spin = !spin; e.target.classList.toggle("active", spin); };
+
+      engine.runRenderLoop(() => { if (spin && scene.activeCamera) scene.activeCamera.alpha += 0.005; scene.render(); });
+      window.addEventListener("resize", () => engine.resize());
+      load(raw + "table04/main/", "table_web.glb", "Adjustable Steel & Hardwood Table", true);
+    })();
+  </script>
+</body>
+</html>
